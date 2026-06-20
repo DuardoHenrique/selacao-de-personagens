@@ -18,3 +18,4 @@ View your app in AI Studio: https://ai.studio/apps/463b64d7-ec39-45dc-9c83-1c991
 2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
 3. Run the app:
    `npm run dev`
+# selacao-de-personagens
