@@ -1,0 +1,6 @@
+{
+  "name": "Seleção de personagens",
+  "description": "A premium single-page character presentation showcasing Yuki, Shirogane, and Akuma Tori, featuring cinematic styling, parallax effects, and dark fantasy luxury aesthetics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
