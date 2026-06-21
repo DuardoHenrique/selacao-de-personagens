@@ -24,6 +24,9 @@ export class AmbientSoundscape {
   private isMuted = false;
   private activeCharId = 'yuki';
   private chimeTimerId: any = null;
+  private audioEl: HTMLAudioElement | null = null;
+  private audioSource: MediaElementAudioSourceNode | null = null;
+  private activeBgMusicUrl?: string = undefined;
 
   // Pentatonic scales for atmospheric plucks
   // Hirajoshi: A, B, C, E, F - dark, melancholic, mysterious, matches Japanese themes
@@ -52,6 +55,15 @@ export class AmbientSoundscape {
       // Balanced atmospheric background volume
       this.masterGain.gain.setValueAtTime(this.isMuted ? 0 : 0.5, this.ctx.currentTime);
       this.masterGain.connect(this.ctx.destination);
+      
+      // Initialize HTML5 Audio element for custom background tracks
+      this.audioEl = new Audio();
+      this.audioEl.loop = true;
+      this.audioEl.crossOrigin = 'anonymous';
+      
+      // Route the audio element through Web Audio Master Gain
+      this.audioSource = this.ctx.createMediaElementSource(this.audioEl);
+      this.audioSource.connect(this.masterGain);
       
       this.startChimeGenerator();
     } catch (e) {
@@ -167,7 +179,7 @@ export class AmbientSoundscape {
 
   // Generates beautifully modeled sounds: Japanese glass chimes, water droplets, or ancient koto plucks
   private triggerJapaneseZenchime() {
-    if (!this.ctx || !this.masterGain || this.isMuted) return;
+    if (!this.ctx || !this.masterGain || this.isMuted || this.activeBgMusicUrl) return;
 
     const now = this.ctx.currentTime;
     
@@ -292,139 +304,115 @@ export class AmbientSoundscape {
   }
 
   // Transitions the ambient soundscape parameters dynamic when a new character is selected
-  public setCharacterTheme(charId: string) {
+  public setCharacterTheme(charId: string, bgMusicUrl?: string) {
     this.activeCharId = charId;
+    this.activeBgMusicUrl = bgMusicUrl;
     
     if (!this.ctx) return;
     
     const now = this.ctx.currentTime;
     
-    // Morph parameters dynamically over a beautiful 1-second transition!
-    if (charId === 'yuki') {
-      // Yuki -> Whispering quiet wind, stable meditative drone
-      if (this.windFilter) {
-        this.windFilter.frequency.setValueAtTime(this.windFilter.frequency.value, now);
-        this.windFilter.frequency.exponentialRampToValueAtTime(240, now + 1.2);
-        this.windFilter.Q.setValueAtTime(this.windFilter.Q.value, now);
-        this.windFilter.Q.exponentialRampToValueAtTime(4.0, now + 1.2);
-      }
-      if (this.windGain) {
-        this.windGain.gain.setValueAtTime(this.windGain.gain.value, now);
-        this.windGain.gain.linearRampToValueAtTime(0.08, now + 1.2);
-      }
-      
-      if (this.droneOsc1) {
-        this.droneOsc1.frequency.setValueAtTime(this.droneOsc1.frequency.value, now);
-        this.droneOsc1.frequency.exponentialRampToValueAtTime(55, now + 1.2); // A1 hum
-      }
-      if (this.droneOsc2) {
-        this.droneOsc2.frequency.setValueAtTime(this.droneOsc2.frequency.value, now);
-        this.droneOsc2.frequency.exponentialRampToValueAtTime(55.25, now + 1.2);
-      }
-      if (this.droneFilter) {
-        this.droneFilter.frequency.setValueAtTime(this.droneFilter.frequency.value, now);
-        this.droneFilter.frequency.exponentialRampToValueAtTime(115, now + 1.2);
-      }
-      if (this.droneGain) {
-        this.droneGain.gain.setValueAtTime(this.droneGain.gain.value, now);
-        this.droneGain.gain.linearRampToValueAtTime(0.18, now + 1.2);
-      }
-    } 
-    else if (charId === 'shirogane') {
-      // Shirogane -> High whistling icy mountain peak winds, freezing thin high-filtered drone
-      if (this.windFilter) {
-        this.windFilter.frequency.setValueAtTime(this.windFilter.frequency.value, now);
-        this.windFilter.frequency.exponentialRampToValueAtTime(450, now + 1.2); // Whistlier, colder
-        this.windFilter.Q.setValueAtTime(this.windFilter.Q.value, now);
-        this.windFilter.Q.exponentialRampToValueAtTime(6.0, now + 1.2); // Sharp wind sound
-      }
-      if (this.windGain) {
-        this.windGain.gain.setValueAtTime(this.windGain.gain.value, now);
-        this.windGain.gain.linearRampToValueAtTime(0.10, now + 1.2);
-      }
-      
-      if (this.droneOsc1) {
-        this.droneOsc1.frequency.setValueAtTime(this.droneOsc1.frequency.value, now);
-        this.droneOsc1.frequency.exponentialRampToValueAtTime(82.41, now + 1.2); // E2 cold pitch
-      }
-      if (this.droneOsc2) {
-        this.droneOsc2.frequency.setValueAtTime(this.droneOsc2.frequency.value, now);
-        this.droneOsc2.frequency.exponentialRampToValueAtTime(82.65, now + 1.2);
-      }
-      if (this.droneFilter) {
-        this.droneFilter.frequency.setValueAtTime(this.droneFilter.frequency.value, now);
-        this.droneFilter.frequency.exponentialRampToValueAtTime(250, now + 1.2); // brighter, icy
-      }
-      if (this.droneGain) {
-        this.droneGain.gain.setValueAtTime(this.droneGain.gain.value, now);
-        this.droneGain.gain.linearRampToValueAtTime(0.12, now + 1.2); // quieter drone
-      }
-    } 
-    else if (charId === 'akuma') {
-      // Akuma -> Heavy hot burning low wind, rumble subterranean demonic bass drone
-      if (this.windFilter) {
-        this.windFilter.frequency.setValueAtTime(this.windFilter.frequency.value, now);
-        this.windFilter.frequency.exponentialRampToValueAtTime(120, now + 1.2); // low breathy rumble
-        this.windFilter.Q.setValueAtTime(this.windFilter.Q.value, now);
-        this.windFilter.Q.exponentialRampToValueAtTime(2.0, now + 1.2); // less whistle, more deep breath
-      }
-      if (this.windGain) {
-        this.windGain.gain.setValueAtTime(this.windGain.gain.value, now);
-        this.windGain.gain.linearRampToValueAtTime(0.12, now + 1.2);
-      }
-      
-      if (this.droneOsc1) {
-        this.droneOsc1.frequency.setValueAtTime(this.droneOsc1.frequency.value, now);
-        this.droneOsc1.frequency.exponentialRampToValueAtTime(41.20, now + 1.2); // E1 heavy hum
-      }
-      if (this.droneOsc2) {
-        this.droneOsc2.frequency.setValueAtTime(this.droneOsc2.frequency.value, now);
-        this.droneOsc2.frequency.exponentialRampToValueAtTime(41.45, now + 1.2);
-      }
-      if (this.droneFilter) {
-        this.droneFilter.frequency.setValueAtTime(this.droneFilter.frequency.value, now);
-        this.droneFilter.frequency.exponentialRampToValueAtTime(85, now + 1.2); // intensely dark lowpass
-      }
-      if (this.droneGain) {
-        this.droneGain.gain.setValueAtTime(this.droneGain.gain.value, now);
-        this.droneGain.gain.linearRampToValueAtTime(0.24, now + 1.2); // heavier presence
-      }
-    } 
-    else if (charId === 'yomi') {
-      // Yomi -> Eerie shifting high-low cave air drafts, slow pulsing mystic dark drone
-      if (this.windFilter) {
-        this.windFilter.frequency.setValueAtTime(this.windFilter.frequency.value, now);
-        this.windFilter.frequency.exponentialRampToValueAtTime(180, now + 1.2);
-        this.windFilter.Q.setValueAtTime(this.windFilter.Q.value, now);
-        this.windFilter.Q.exponentialRampToValueAtTime(3.5, now + 1.2);
-      }
-      if (this.windGain) {
-        this.windGain.gain.setValueAtTime(this.windGain.gain.value, now);
-        this.windGain.gain.linearRampToValueAtTime(0.07, now + 1.2);
-      }
-      
-      if (this.droneOsc1) {
-        this.droneOsc1.frequency.setValueAtTime(this.droneOsc1.frequency.value, now);
-        this.droneOsc1.frequency.exponentialRampToValueAtTime(73.42, now + 1.2); // D2 hollow space
-      }
-      if (this.droneOsc2) {
-        this.droneOsc2.frequency.setValueAtTime(this.droneOsc2.frequency.value, now);
-        this.droneOsc2.frequency.exponentialRampToValueAtTime(73.67, now + 1.2);
-      }
-      if (this.droneFilter) {
-        this.droneFilter.frequency.setValueAtTime(this.droneFilter.frequency.value, now);
-        this.droneFilter.frequency.exponentialRampToValueAtTime(130, now + 1.2);
-      }
-      if (this.droneGain) {
-        this.droneGain.gain.setValueAtTime(this.droneGain.gain.value, now);
-        this.droneGain.gain.linearRampToValueAtTime(0.20, now + 1.2);
+    // Handle HTML5 Audio element for custom background music track
+    if (this.audioEl) {
+      if (bgMusicUrl) {
+        const absoluteUrl = new URL(bgMusicUrl, window.location.href).href;
+        if (this.audioEl.src !== absoluteUrl) {
+          this.audioEl.pause();
+          this.audioEl.src = bgMusicUrl;
+          this.audioEl.load();
+        }
+        if (this.isPlaying && !this.isMuted) {
+          this.audioEl.play().catch(err => {
+            console.warn('Custom music play request was interrupted or blocked:', err);
+          });
+        }
+      } else {
+        this.audioEl.pause();
       }
     }
 
-    // Force one instant chime immediately upon choosing character to build rich engagement!
-    setTimeout(() => {
-      this.triggerJapaneseZenchime();
-    }, 150);
+    // Determine target parameters for procedural synthesis
+    let windFreq = 240;
+    let windQ = 4.0;
+    let windGainVal = bgMusicUrl ? 0 : 0.08;
+    
+    let droneOsc1Freq = 55;
+    let droneOsc2Freq = 55.25;
+    let droneFilterFreq = 115;
+    let droneGainVal = bgMusicUrl ? 0 : 0.18;
+
+    if (charId === 'yuki') {
+      windFreq = 240;
+      windQ = 4.0;
+      windGainVal = bgMusicUrl ? 0 : 0.08;
+      droneOsc1Freq = 55;
+      droneOsc2Freq = 55.25;
+      droneFilterFreq = 115;
+      droneGainVal = bgMusicUrl ? 0 : 0.18;
+    } 
+    else if (charId === 'shirogane') {
+      windFreq = 450;
+      windQ = 6.0;
+      windGainVal = bgMusicUrl ? 0 : 0.10;
+      droneOsc1Freq = 82.41;
+      droneOsc2Freq = 82.65;
+      droneFilterFreq = 250;
+      droneGainVal = bgMusicUrl ? 0 : 0.12;
+    } 
+    else if (charId === 'akuma') {
+      windFreq = 120;
+      windQ = 2.0;
+      windGainVal = bgMusicUrl ? 0 : 0.12;
+      droneOsc1Freq = 41.20;
+      droneOsc2Freq = 41.45;
+      droneFilterFreq = 85;
+      droneGainVal = bgMusicUrl ? 0 : 0.24;
+    } 
+    else if (charId === 'yomi') {
+      windFreq = 180;
+      windQ = 3.5;
+      windGainVal = bgMusicUrl ? 0 : 0.07;
+      droneOsc1Freq = 73.42;
+      droneOsc2Freq = 73.67;
+      droneFilterFreq = 130;
+      droneGainVal = bgMusicUrl ? 0 : 0.20;
+    }
+
+    // Apply the parameter transitions smoothly over 1.2 seconds
+    if (this.windFilter) {
+      this.windFilter.frequency.setValueAtTime(this.windFilter.frequency.value, now);
+      this.windFilter.frequency.exponentialRampToValueAtTime(windFreq, now + 1.2);
+      this.windFilter.Q.setValueAtTime(this.windFilter.Q.value, now);
+      this.windFilter.Q.exponentialRampToValueAtTime(windQ, now + 1.2);
+    }
+    if (this.windGain) {
+      this.windGain.gain.setValueAtTime(this.windGain.gain.value, now);
+      this.windGain.gain.linearRampToValueAtTime(windGainVal, now + 1.2);
+    }
+    
+    if (this.droneOsc1) {
+      this.droneOsc1.frequency.setValueAtTime(this.droneOsc1.frequency.value, now);
+      this.droneOsc1.frequency.exponentialRampToValueAtTime(droneOsc1Freq, now + 1.2);
+    }
+    if (this.droneOsc2) {
+      this.droneOsc2.frequency.setValueAtTime(this.droneOsc2.frequency.value, now);
+      this.droneOsc2.frequency.exponentialRampToValueAtTime(droneOsc2Freq, now + 1.2);
+    }
+    if (this.droneFilter) {
+      this.droneFilter.frequency.setValueAtTime(this.droneFilter.frequency.value, now);
+      this.droneFilter.frequency.exponentialRampToValueAtTime(droneFilterFreq, now + 1.2);
+    }
+    if (this.droneGain) {
+      this.droneGain.gain.setValueAtTime(this.droneGain.gain.value, now);
+      this.droneGain.gain.linearRampToValueAtTime(droneGainVal, now + 1.2);
+    }
+
+    // Force one instant chime immediately upon choosing character to build rich engagement (only if no custom music track is playing)
+    if (!bgMusicUrl) {
+      setTimeout(() => {
+        this.triggerJapaneseZenchime();
+      }, 150);
+    }
   }
 
   // Starts compiling and generating audio sounds
@@ -438,6 +426,12 @@ export class AmbientSoundscape {
         this.ctx.resume().catch(err => console.warn('Could not resume AudioContext:', err));
       }
     }
+
+    if (this.audioEl && this.activeBgMusicUrl && !this.isMuted) {
+      this.audioEl.play().catch(err => {
+        console.warn('Could not play audio element on start:', err);
+      });
+    }
   }
 
   // Mutes or unmutes the audio stream with smooth volume fades (eliminates pops or clicks)
@@ -450,6 +444,16 @@ export class AmbientSoundscape {
     // Smooth transition over 400ms to maintain elegant luxury experience
     this.masterGain.gain.setValueAtTime(this.masterGain.gain.value, now);
     this.masterGain.gain.linearRampToValueAtTime(targetVal, now + 0.4);
+
+    if (this.audioEl && this.activeBgMusicUrl) {
+      if (muted) {
+        this.audioEl.pause();
+      } else if (this.isPlaying) {
+        this.audioEl.play().catch(err => {
+          console.warn('Could not play audio element on unmute:', err);
+        });
+      }
+    }
   }
 
   // Full stop to clean running thread operations
@@ -459,6 +463,11 @@ export class AmbientSoundscape {
     if (this.chimeTimerId) {
       clearTimeout(this.chimeTimerId);
       this.chimeTimerId = null;
+    }
+
+    if (this.audioEl) {
+      this.audioEl.pause();
+      this.audioEl.src = '';
     }
 
     try {

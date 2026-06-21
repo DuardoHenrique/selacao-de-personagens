@@ -17,6 +17,9 @@ import yomiCharUrl from '@/assets/Yomi.webp';
 import yomiBgUrl from '@/assets/Background-Yomi.webp';
 import yomiPortraitUrl from '@/assets/YomiClose.webp';
 
+import yukiSongUrl from '@/assets/songs/song-yuki.mp3';
+import akumaSongUrl from '@/assets/songs/song-akuma.mp3';
+
 export interface Skill {
   icon: LucideIcon;
   title: string;
@@ -41,6 +44,7 @@ export interface CharacterDef {
   charImg: string;
   bgImg: string;
   portraitImg: string;
+  bgMusic?: string;
   
   // Custom theme properties for styling
   themeColor: string; // hex color for inline style shadows/borders
@@ -68,6 +72,7 @@ export const characters: CharacterDef[] = [
     charImg: yukiCharUrl,
     bgImg: yukiBgUrl,
     portraitImg: yukiPortraitUrl,
+    bgMusic: yukiSongUrl,
     
     themeColor: '#C1121F',
     themeGlowLight: 'rgba(193, 18, 31, 0.04)',
@@ -136,6 +141,7 @@ export const characters: CharacterDef[] = [
     charImg: akumaCharUrl,
     bgImg: akumaBgUrl,
     portraitImg: akumaPortraitUrl,
+    bgMusic: akumaSongUrl,
     
     themeColor: '#00cc44',
     themeGlowLight: 'rgba(0, 204, 68, 0.04)',

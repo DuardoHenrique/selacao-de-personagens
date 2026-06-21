@@ -26,7 +26,7 @@ export default function App() {
     setSelectedCharIdx(idx);
     setSelectedSkillIdx(0);
     // Dynamic soundscape theme morphing based on selected agent
-    soundscape.setCharacterTheme(characters[idx].id);
+    soundscape.setCharacterTheme(characters[idx].id, characters[idx].bgMusic);
   };
 
   const { bgX, bgY, charX, charY, uiX, uiY } = useParallax();

@@ -36,7 +36,7 @@ export function SoundscapeController({ char, playingVideo, ambientPlaying, setAm
   const toggleAmbientSoundscape = () => {
     if (!ambientPlaying) {
       soundscape.start();
-      soundscape.setCharacterTheme(char.id);
+      soundscape.setCharacterTheme(char.id, char.bgMusic);
       soundscape.setMute(false);
       setAmbientPlaying(true);
     } else {
