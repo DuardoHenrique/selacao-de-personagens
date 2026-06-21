@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { X, Volume2, VolumeX } from 'lucide-react';
 import { CharacterDef } from '../../characters';
@@ -12,6 +12,38 @@ interface VideoModalProps {
 
 export function VideoModal({ char, playingVideo, setPlayingVideo }: VideoModalProps) {
   const [isMuted, setIsMuted] = useState(false);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  // Attempt unmuted play on mount. If blocked, mute and try again to ensure mobile autoplay works.
+  useEffect(() => {
+    if (playingVideo && videoRef.current) {
+      // Reset mute status when opening a new video
+      setIsMuted(false);
+      
+      const video = videoRef.current;
+      video.muted = false;
+      video.load();
+
+      const playPromise = video.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(error => {
+          console.warn("Unmuted autoplay blocked on mobile, falling back to muted autoplay:", error);
+          setIsMuted(true);
+          video.muted = true;
+          video.play().catch(mutedError => {
+            console.error("Muted playback also blocked:", mutedError);
+          });
+        });
+      }
+    }
+  }, [playingVideo, char.id]);
+
+  // Sync mute state with DOM element property
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.muted = isMuted;
+    }
+  }, [isMuted]);
 
   return (
     <AnimatePresence>
@@ -74,6 +106,7 @@ export function VideoModal({ char, playingVideo, setPlayingVideo }: VideoModalPr
             {/* The Video Element */}
             <div className="w-full h-full flex items-center justify-center relative bg-neutral-950 z-10">
               <video
+                ref={videoRef}
                 autoPlay
                 playsInline
                 loop

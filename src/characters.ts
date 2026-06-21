@@ -20,6 +20,11 @@ import yomiPortraitUrl from '@/assets/YomiClose.webp';
 import yukiSongUrl from '@/assets/songs/song-yuki.mp3';
 import akumaSongUrl from '@/assets/songs/song-akuma.mp3';
 
+import yukiVideoUrl from '@/assets/videos/yuki.mp4';
+import shiroganeVideoUrl from '@/assets/videos/shirogane.mp4';
+import akumaVideoUrl from '@/assets/videos/akuma.mp4';
+import yomiVideoUrl from '@/assets/videos/yomi.mp4';
+
 export interface Skill {
   icon: LucideIcon;
   title: string;
@@ -95,7 +100,7 @@ export const characters: CharacterDef[] = [
       { label: "Furtividade", current: 10, max: 10 }
     ],
     quote: "As sombras sabem quem deve cair.",
-    videoMp4: "/assets/videos/yuki.mp4"
+    videoMp4: yukiVideoUrl
   },
   {
     id: 'shirogane',
@@ -129,7 +134,7 @@ export const characters: CharacterDef[] = [
       { label: "Furtividade", current: 2, max: 10 }
     ],
     quote: "Toda lâmina quebrada ainda corta.",
-    videoMp4: "/assets/videos/shirogane.mp4"
+    videoMp4: shiroganeVideoUrl
   },
   {
     id: 'akuma',
@@ -164,7 +169,7 @@ export const characters: CharacterDef[] = [
       { label: "Furtividade", current: 3, max: 10 }
     ],
     quote: "Você não está lutando comigo. Está lutando com todos que vieram antes.",
-    videoMp4: "/assets/videos/akuma.mp4"
+    videoMp4: akumaVideoUrl
   },
   {
     id: 'yomi',
@@ -198,7 +203,6 @@ export const characters: CharacterDef[] = [
       { label: "Furtividade", current: 1, max: 10 }
     ],
     quote: "Vocês me prenderam uma vez. Não cometam o mesmo erro pensando que pode se repetir.",
-    videoWebM: "/assets/videos/yomi.webm",
-    videoMp4: "/assets/videos/yomi.mp4"
+    videoMp4: yomiVideoUrl
   }
 ];
