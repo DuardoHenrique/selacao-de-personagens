@@ -18,7 +18,9 @@ import yomiBgUrl from '@/assets/Background-Yomi.webp';
 import yomiPortraitUrl from '@/assets/YomiClose.webp';
 
 import yukiSongUrl from '@/assets/songs/song-yuki.mp3';
+import shiroganeSongUrl from '@/assets/songs/song-shirogane.mp3';
 import akumaSongUrl from '@/assets/songs/song-akuma.mp3';
+import yomiSongUrl from '@/assets/songs/song-yomi.mp3';
 
 import yukiVideoUrl from '@/assets/videos/yuki.mp4';
 import shiroganeVideoUrl from '@/assets/videos/shirogane.mp4';
@@ -112,6 +114,7 @@ export const characters: CharacterDef[] = [
     charImg: shiroganeCharUrl,
     bgImg: shiroganeBgUrl,
     portraitImg: shiroganePortraitUrl,
+    bgMusic: shiroganeSongUrl,
     
     themeColor: '#8fd1ff',
     themeGlowLight: 'rgba(143, 209, 255, 0.03)',
@@ -181,6 +184,7 @@ export const characters: CharacterDef[] = [
     charImg: yomiCharUrl,
     bgImg: yomiBgUrl,
     portraitImg: yomiPortraitUrl,
+    bgMusic: yomiSongUrl,
     
     themeColor: '#9d4edd',
     themeGlowLight: 'rgba(157, 78, 221, 0.05)',
